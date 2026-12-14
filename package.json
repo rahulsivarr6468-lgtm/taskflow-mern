@@ -1,0 +1,16 @@
+{
+  "name": "jobtrack",
+  "private": true,
+  "version": "1.0.0",
+  "description": "JobTrack — full-stack MERN job application tracker (root convenience scripts; apps live in client/ and server/)",
+  "scripts": {
+    "client": "npm --prefix client run dev",
+    "server": "npm --prefix server run dev",
+    "build": "npm --prefix client run build",
+    "test": "npm --prefix server test",
+    "install:all": "npm --prefix client install && npm --prefix server install"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
