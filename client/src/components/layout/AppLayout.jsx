@@ -1,10 +1,13 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Briefcase,
   Search,
   CalendarClock,
+  LogOut,
 } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
+import Button from "../common/Button";
 
 const links = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -14,6 +17,14 @@ const links = [
 ];
 
 export default function AppLayout() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
+
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <header className="bg-white shadow-sm sticky top-0 z-10">
@@ -42,6 +53,17 @@ export default function AppLayout() {
               </NavLink>
             ))}
           </nav>
+          <div className="flex items-center gap-3">
+            {user ? (
+              <span className="hidden text-sm text-slate-600 md:block">
+                {user.name || user.email}
+              </span>
+            ) : null}
+            <Button variant="ghost" onClick={handleLogout} aria-label="Log out">
+              <LogOut className="h-4 w-4" aria-hidden />
+              <span className="hidden sm:inline">Logout</span>
+            </Button>
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">

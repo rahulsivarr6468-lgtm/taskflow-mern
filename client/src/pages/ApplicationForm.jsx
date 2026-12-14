@@ -14,6 +14,7 @@ import {
   getApplication,
   apiError,
 } from "../services/api";
+import { useAuth } from "../context/AuthContext";
 import { toDateInputValue } from "../utils/format";
 
 const STATUSES = ["Applied", "Shortlisted", "Interview", "Selected", "Rejected"];
@@ -152,6 +153,13 @@ export default function ApplicationForm() {
     }
   };
 
+  const { logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
+
   const handleDelete = async () => {
     if (!window.confirm("Delete this application?")) return;
     setDeleting(true);
@@ -173,13 +181,16 @@ export default function ApplicationForm() {
           <div className="flex items-center gap-2 font-bold text-lg">
             {isNew ? "New application" : values.companyName || "Application"}
           </div>
-          <nav className="flex gap-4 text-sm">
+          <nav className="flex items-center gap-4 text-sm">
             <Link
               to="/"
               className="text-indigo-600 hover:underline"
             >
               Dashboard
             </Link>
+            <Button variant="ghost" onClick={handleLogout} aria-label="Log out">
+              Logout
+            </Button>
           </nav>
         </div>
       </header>

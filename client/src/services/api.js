@@ -1,4 +1,5 @@
 import axios from "axios";
+import { getToken, clearAuthStorage } from "./authStorage";
 
 /**
  * Single Axios instance for JobTrack. Base URL comes from
@@ -9,6 +10,37 @@ const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || "/api",
   timeout: 15000,
 });
+
+/** Window event dispatched when a protected request returns 401. */
+export const AUTH_EXPIRED_EVENT = "jobtrack:unauthorized";
+
+// Attach the stored Bearer token (when signed in) to every request.
+// The token value itself is never logged.
+api.interceptors.request.use((config) => {
+  const token = getToken();
+  if (token) {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// A 401 from a protected endpoint means the session is expired/invalid:
+// clear storage and notify AuthProvider (which routes to Login once).
+// Login/register 401s are credential errors, NOT expiry — excluded here.
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const url = error?.config?.url || "";
+    const isAuthEndpoint = url.includes("/auth/");
+    if (status === 401 && !isAuthEndpoint) {
+      clearAuthStorage();
+      window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
+    }
+    return Promise.reject(error);
+  }
+);
 
 /** Normalize any backend error shape to { field: "message" } strings. */
 function normalizeErrors(errors) {
@@ -48,6 +80,23 @@ export function apiError(err) {
     errors: normalizeErrors(data?.errors),
     status: err?.response?.status ?? null,
   };
+}
+
+// --- Auth ---------------------------------------------------------------------
+
+export async function registerUser(payload) {
+  const { data } = await api.post("/auth/register", payload);
+  return data; // { success, token, user }
+}
+
+export async function loginUser(payload) {
+  const { data } = await api.post("/auth/login", payload);
+  return data; // { success, token, user }
+}
+
+export async function getProfile() {
+  const { data } = await api.get("/users/profile");
+  return data.user; // note: profile uses _id, auth responses use id
 }
 
 // --- Applications -----------------------------------------------------------
