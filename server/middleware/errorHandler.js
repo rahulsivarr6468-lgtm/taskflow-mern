@@ -22,6 +22,9 @@ function errorHandler(err, req, res, next) {
     for (const [field, detail] of Object.entries(err.errors)) {
       errors[field] = detail.message;
     }
+  } else if (err.errors && typeof err.errors === "object") {
+    // Controller-built validation errors (badRequest with a field map).
+    errors = err.errors;
   } else if (err.code === 11000) {
     statusCode = 409;
     const field = err.keyPattern ? Object.keys(err.keyPattern)[0] : null;

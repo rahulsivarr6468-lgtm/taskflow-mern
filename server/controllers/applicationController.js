@@ -55,9 +55,17 @@ exports.listApplications = asyncHandler(async (req, res) => {
     "-company": { companyName: -1 },
     interviewDate: { interviewDate: 1 },
   };
-  const applications = await Application.find(filter)
-    .sort(sortMap[sort] || sortMap["-applicationDate"])
-    .lean();
+
+  let query = Application.find(filter).sort(
+    sortMap[sort] || sortMap["-applicationDate"]
+  );
+  // Company sorting must be case-insensitive ("alpha Works" before
+  // "Beta Labs"); MongoDB's default binary collation puts every uppercase
+  // letter before every lowercase one.
+  if (sort === "company" || sort === "-company") {
+    query = query.collation({ locale: "en", strength: 2 });
+  }
+  const applications = await query.lean();
 
   res.status(200).json({
     success: true,
